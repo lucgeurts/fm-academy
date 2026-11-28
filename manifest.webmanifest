@@ -1,0 +1,27 @@
+{
+  "name": "FM Academy — FM-synthesizer",
+  "short_name": "FM Academy",
+  "description": "Leer FM-synthese met een DX7-stijl 2-operator synthesizer, presets en Nederlandse lessen.",
+  "id": "fm-academy",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0e1a",
+  "theme_color": "#0b0e1a",
+  "lang": "nl",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

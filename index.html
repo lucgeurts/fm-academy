@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FM Academy — FM-synthesizer</title>
+<meta name="description" content="Leer FM-synthese met een DX7-stijl 2-operator synthesizer. Meertonig toetsenbord, presets en drie Nederlandse lessen. Offline te gebruiken als PWA.">
+<meta name="theme-color" content="#0b0e1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --bg:#0b0e1a; --panel:#141930; --panel2:#1b2340; --line:#2a3358;
+    --txt:#e8ecf8; --dim:#9aa5c8; --accent:#7cf2c8; --accent2:#ffd166; --accent3:#ff6b8b;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55; padding-bottom:3rem;
+  }
+  header{padding:1.2rem 1rem .6rem; text-align:center;}
+  header h1{margin:0; font-size:1.5rem; letter-spacing:.04em;}
+  header h1 span{color:var(--accent);}
+  header p{margin:.2rem 0 0; color:var(--dim); font-size:.9rem;}
+  main{max-width:980px; margin:0 auto; padding:0 .8rem;}
+  section{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:1rem; margin:1rem 0;
+  }
+  h2{font-size:1.05rem; margin:.2rem 0 .8rem; color:var(--accent);}
+  h4{margin:.4rem 0 .3rem; color:var(--accent2);}
+
+  .presets{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.4rem;}
+  .btn{
+    background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+    border-radius:10px; padding:.5rem .9rem; font-size:.9rem; cursor:pointer;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.active{border-color:var(--accent); color:var(--accent);}
+  .btn.go{border-color:var(--accent); color:var(--accent);}
+
+  .panel{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.9rem; margin-top:.9rem;}
+  .group{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:.7rem .8rem;}
+  .group h3{margin:0 0 .5rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.08em; color:var(--dim);}
+  .group.carrier h3{color:var(--accent);}
+  .group.mod h3{color:var(--accent2);}
+  .group.fm h3{color:var(--accent3);}
+  .row{display:flex; align-items:center; gap:.55rem; margin:.35rem 0;}
+  .row label{flex:0 0 5.4rem; font-size:.82rem; color:var(--txt);}
+  .row output{flex:0 0 4.2rem; text-align:right; font-size:.78rem; color:var(--dim); font-variant-numeric:tabular-nums;}
+  input[type=range]{flex:1; accent-color:var(--accent); height:26px; margin:0;}
+
+  .oct{display:flex; align-items:center; gap:.6rem; margin-top:.9rem; flex-wrap:wrap;}
+  .oct .btn{padding:.35rem .8rem;}
+  #octLabel{color:var(--dim); font-size:.85rem;}
+
+  #keyboard{position:relative; height:180px; margin-top:1rem; touch-action:none; user-select:none; -webkit-user-select:none;}
+  .key{position:absolute; top:0; bottom:0; border:1px solid #0a0c16; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:8px; cursor:pointer;}
+  .key.white{background:linear-gradient(#f4f6ff,#cfd6ea); color:#333; border-radius:0 0 7px 7px;}
+  .key.black{background:linear-gradient(#3a4266,#181d33); color:#cfd6ea; height:62%; border-radius:0 0 6px 6px; z-index:2; border:1px solid #000;}
+  .key.active{filter:brightness(.72);}
+  .key.active.white{background:linear-gradient(#7cf2c8,#3fae8d);}
+  .key .note{font-size:.68rem; opacity:.6;}
+  .key .hint{font-size:.72rem; font-weight:700; opacity:.85; color:var(--accent2);}
+  .hintline{color:var(--dim); font-size:.8rem; margin-top:.6rem;}
+  kbd{background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:.05rem .35rem; font-size:.78rem;}
+
+  .tabs{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.9rem;}
+  .theory p{margin:.5rem 0; color:var(--txt); font-size:.95rem;}
+  .theory strong{color:var(--accent);}
+  .theory .term{color:var(--accent2); font-weight:600;}
+  .task{background:var(--panel2); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:.7rem .9rem; margin:.8rem 0;}
+  .task p{margin:.2rem 0 .5rem; font-size:.92rem;}
+  .quiz fieldset{border:1px solid var(--line); border-radius:10px; margin:.8rem 0; padding:.6rem .8rem;}
+  .quiz legend{padding:0 .4rem; color:var(--dim); font-size:.85rem;}
+  .opt{display:flex; gap:.5rem; align-items:flex-start; padding:.3rem .2rem; font-size:.9rem; cursor:pointer; border-radius:6px;}
+  .opt.ok{color:var(--accent); font-weight:600;}
+  .opt.bad{color:var(--accent3);}
+  .quizres{font-weight:700; color:var(--accent2); margin:.6rem 0 0;}
+  .quiz .btn{margin-top:.4rem;}
+
+  #toast{
+    position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%) translateY(20px);
+    background:#0f1428; border:1px solid var(--accent); color:var(--accent);
+    padding:.6rem 1rem; border-radius:10px; font-size:.9rem; opacity:0; pointer-events:none;
+    transition:opacity .25s, transform .25s; z-index:50; max-width:90vw; text-align:center;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  footer{color:var(--dim); text-align:center; font-size:.8rem; padding:1rem;}
+</style>
+</head>
+<body>
+<header>
+  <h1>FM <span>Academy</span></h1>
+  <p>DX7-stijl FM-synthesizer (carrier + modulator) met leerprogramma</p>
+</header>
+<main>
+  <section id="synth">
+    <h2>Synthesizer</h2>
+    <div class="presets" id="presets"></div>
+    <div class="panel">
+      <div class="group carrier">
+        <h3>Carrier — volume (ADSR)</h3>
+        <div class="row"><label>Attack</label><input type="range" data-p="cA" min="0.001" max="3" step="0.001"><output></output></div>
+        <div class="row"><label>Decay</label><input type="range" data-p="cD" min="0.005" max="5" step="0.001"><output></output></div>
+        <div class="row"><label>Sustain</label><input type="range" data-p="cS" min="0" max="1" step="0.01"><output></output></div>
+        <div class="row"><label>Release</label><input type="range" data-p="cR" min="0.01" max="6" step="0.01"><output></output></div>
+      </div>
+      <div class="group mod">
+        <h3>Modulator — envelop (ADSR)</h3>
+        <div class="row"><label>Attack</label><input type="range" data-p="mA" min="0.001" max="3" step="0.001"><output></output></div>
+        <div class="row"><label>Decay</label><input type="range" data-p="mD" min="0.005" max="5" step="0.001"><output></output></div>
+        <div class="row"><label>Sustain</label><input type="range" data-p="mS" min="0" max="1" step="0.01"><output></output></div>
+        <div class="row"><label>Release</label><input type="range" data-p="mR" min="0.01" max="6" step="0.01"><output></output></div>
+      </div>
+      <div class="group fm">
+        <h3>FM-parameters</h3>
+        <div class="row"><label>Ratio</label><input type="range" data-p="ratio" min="0.25" max="16" step="0.01"><output></output></div>
+        <div class="row"><label>FM-index</label><input type="range" data-p="index" min="0" max="16" step="0.1"><output></output></div>
+        <div class="row"><label>Feedback</label><input type="range" data-p="feedback" min="0" max="1" step="0.01"><output></output></div>
+      </div>
+    </div>
+    <div class="oct">
+      <button class="btn" id="octDown">Oct −</button>
+      <button class="btn" id="octUp">Oct +</button>
+      <span id="octLabel"></span>
+    </div>
+    <div id="keyboard"></div>
+    <p class="hintline">Speel met muis/touch of computertoetsen: <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> (witte toetsen) · <kbd>W</kbd><kbd>E</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd> (zwarte toetsen) · <kbd>Z</kbd>/<kbd>X</kbd> octaaf omlaag/omhoog</p>
+  </section>
+
+  <section id="lessons">
+    <h2>Leerprogramma</h2>
+    <div class="tabs" id="lessonTabs"></div>
+    <div id="lessonBody"></div>
+  </section>
+</main>
+<footer>Werkt offline na “Toevoegen aan startscherm” · Gemaakt met de Web Audio API</footer>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ---------- instellingen ---------- */
+const P = {cA:.01, cD:.3, cS:.7, cR:.5, mA:.005, mD:.4, mS:.2, mR:.3, ratio:1, index:3, feedback:0};
+let presetName = 'Aangepast';
+
+const PRESETS = {
+  sine:  {name:'Zuivere Sine', v:{ratio:1,  index:0,   feedback:0,   cA:.01,  cD:.2,  cS:.85, cR:.4,  mA:.005, mD:.2,  mS:.5,  mR:.3}},
+  bass:  {name:'FM Bass',      v:{ratio:1,  index:7,   feedback:.15, cA:.004, cD:.45, cS:.4,  cR:.12, mA:.002, mD:.22, mS:0,   mR:.1}},
+  epiano:{name:'E-Piano',      v:{ratio:14, index:6,   feedback:0,   cA:.002, cD:1.6, cS:.18, cR:.5,  mA:.002, mD:.5,  mS:0,   mR:.3}},
+  bell:  {name:'Bel',          v:{ratio:3.5,index:4,   feedback:0,   cA:.002, cD:3.5, cS:0,   cR:2.5, mA:.002, mD:1.6, mS:0,   mR:1.5}},
+};
+
+/* ---------- audio ---------- */
+const AU = {ctx:null, master:null};
+function ensureAudio(){
+  if(!AU.ctx){
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const master = ctx.createGain(); master.gain.value = .5;
+    const comp = ctx.createDynamicsCompressor();
+    master.connect(comp); comp.connect(ctx.destination);
+    AU.ctx = ctx; AU.master = master;
+  }
+  if(AU.ctx.state === 'suspended') AU.ctx.resume();
+}
+function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+function scheduleEnv(param, t, peak, a, d, sus){
+  param.cancelScheduledValues(t);
+  param.setValueAtTime(.0001, t);
+  const aT = Math.max(a, .003), dT = Math.max(d, .003);
+  param.exponentialRampToValueAtTime(Math.max(peak, .0001), t + aT);
+  param.exponentialRampToValueAtTime(Math.max(peak * sus, .0001), t + aT + dT);
+}
+
+class Voice{
+  constructor(midi){
+    const ctx = AU.ctx, t = ctx.currentTime;
+    const f = midiToFreq(midi);
+    this.done = false;
+    this.amp = ctx.createGain();      this.amp.gain.value = 0;
+    this.modGain = ctx.createGain();  this.modGain.gain.value = 0;
+    this.carrier = ctx.createOscillator(); this.carrier.type = 'sine'; this.carrier.frequency.value = f;
+    this.mod = ctx.createOscillator();     this.mod.type = 'sine';     this.mod.frequency.value = f * P.ratio;
+    this.fb = ctx.createGain(); this.fb.gain.value = P.feedback * f * 3;
+    this.dl = ctx.createDelay(.05); this.dl.delayTime.value = 1 / ctx.sampleRate;
+    this.mod.connect(this.modGain);
+    this.modGain.connect(this.carrier.frequency);
+    this.mod.connect(this.fb); this.fb.connect(this.dl); this.dl.connect(this.mod.frequency);
+    this.carrier.connect(this.amp); this.amp.connect(AU.master);
+    scheduleEnv(this.amp.gain, t, 1, P.cA, P.cD, P.cS);
+    scheduleEnv(this.modGain.gain, t, P.index * f, P.mA, P.mD, P.mS);
+    this.carrier.start(t); this.mod.start(t);
+  }
+  release(fast){
+    if(this.done) return;
+    this.done = true;
+    const ctx = AU.ctx, t = ctx.currentTime;
+    const r  = fast ? .06 : Math.max(P.cR, .03);
+    const mr = fast ? .06 : Math.max(P.mR, .03);
+    for(const [param, rel] of [[this.amp.gain, r], [this.modGain.gain, mr]]){
+      param.cancelScheduledValues(t);
+      param.setValueAtTime(Math.max(param.value, .0001), t);
+      param.exponentialRampToValueAtTime(.0001, t + rel);
+    }
+    const stop = t + Math.max(r, mr) + .1;
+    this.carrier.stop(stop); this.mod.stop(stop);
+    const self = this;
+    setTimeout(function(){
+      try{ self.amp.disconnect(); self.modGain.disconnect(); self.fb.disconnect(); self.dl.disconnect(); }catch(e){}
+    }, (stop - ctx.currentTime) * 1000 + 200);
+  }
+}
+
+const voices = new Map();
+function noteOn(midi){
+  ensureAudio();
+  const old = voices.get(midi);
+  if(old) old.release(true);
+  voices.set(midi, new Voice(midi));
+  const el = keyEls.get(midi);
+  if(el) el.classList.add('active');
+}
+function noteOff(midi){
+  const v = voices.get(midi);
+  if(v){ v.release(); voices.delete(midi); }
+  const el = keyEls.get(midi);
+  if(el) el.classList.remove('active');
+}
+
+/* ---------- toetsenbord ---------- */
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function noteName(m){ return NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1); }
+
+let baseMidi = 60; /* C4 */
+const KEY_OFFSETS = {KeyA:0, KeyW:1, KeyS:2, KeyE:3, KeyD:4, KeyF:5, KeyT:6, KeyG:7, KeyH:9, KeyU:10, KeyJ:11, KeyK:12, KeyL:14};
+const BLACK_AFTER = {1:0, 3:1, 6:3, 8:4, 10:5};
+const N_WHITE = 15;
+const kb = $('#keyboard');
+let keyEls = new Map();
+
+function buildKeyboard(){
+  kb.innerHTML = '';
+  keyEls = new Map();
+  const whites = [];
+  for(let o = 0; o < 2; o++) for(const w of [0,2,4,5,7,9,11]) whites.push(baseMidi + o * 12 + w);
+  whites.push(baseMidi + 24);
+  whites.forEach(function(m){
+    const el = document.createElement('div');
+    el.className = 'key white'; el.dataset.midi = m;
+    el.innerHTML = '<span class="note">' + noteName(m) + '</span>';
+    kb.appendChild(el); keyEls.set(m, el);
+  });
+  for(let o = 0; o < 2; o++) for(const b of [1,3,6,8,10]){
+    const m = baseMidi + o * 12 + b;
+    const el = document.createElement('div');
+    el.className = 'key black'; el.dataset.midi = m;
+    const wi = o * 7 + BLACK_AFTER[b];
+    el.style.left = ((wi + 1) * 100 / N_WHITE) + '%';
+    el.style.transform = 'translateX(-50%)';
+    kb.appendChild(el); keyEls.set(m, el);
+  }
+  for(const code in KEY_OFFSETS){
+    const el = keyEls.get(baseMidi + KEY_OFFSETS[code]);
+    if(el){
+      const h = document.createElement('span');
+      h.className = 'hint'; h.textContent = code.slice(3);
+      el.insertBefore(h, el.firstChild);
+    }
+  }
+  updateOctLabel();
+}
+function updateOctLabel(){
+  $('#octLabel').textContent = 'Bereik: ' + noteName(baseMidi) + ' – ' + noteName(baseMidi + 24);
+}
+function shiftOctave(d){
+  for(const [, v] of voices) v.release();
+  voices.clear(); heldCodes.clear(); activePointers.clear();
+  baseMidi = Math.min(72, Math.max(36, baseMidi + d * 12));
+  buildKeyboard();
+}
+$('#octDown').addEventListener('click', function(){ shiftOctave(-1); });
+$('#octUp').addEventListener('click', function(){ shiftOctave(1); });
+
+/* muis + touch (met glissando via pointer capture) */
+const activePointers = new Map();
+kb.addEventListener('pointerdown', function(e){
+  const k = e.target.closest('.key'); if(!k) return;
+  e.preventDefault();
+  try{ kb.setPointerCapture(e.pointerId); }catch(err){}
+  const m = +k.dataset.midi;
+  activePointers.set(e.pointerId, m);
+  noteOn(m);
+});
+kb.addEventListener('pointermove', function(e){
+  if(!activePointers.has(e.pointerId)) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const k = el && el.closest('.key'); if(!k) return;
+  const m = +k.dataset.midi, prev = activePointers.get(e.pointerId);
+  if(m !== prev){
+    noteOff(prev);
+    activePointers.set(e.pointerId, m);
+    noteOn(m);
+  }
+});
+function endPointer(e){
+  const m = activePointers.get(e.pointerId);
+  if(m !== undefined){ activePointers.delete(e.pointerId); noteOff(m); }
+}
+kb.addEventListener('pointerup', endPointer);
+kb.addEventListener('pointercancel', endPointer);
+kb.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+/* computertoetsen */
+const heldCodes = new Set();
+window.addEventListener('keydown', function(e){
+  if(e.repeat) return;
+  const tag = e.target.tagName;
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if(e.code === 'KeyZ'){ shiftOctave(-1); return; }
+  if(e.code === 'KeyX'){ shiftOctave(1); return; }
+  const off = KEY_OFFSETS[e.code];
+  if(off !== undefined && !heldCodes.has(e.code)){
+    heldCodes.add(e.code);
+    noteOn(baseMidi + off);
+  }
+});
+window.addEventListener('keyup', function(e){
+  const off = KEY_OFFSETS[e.code];
+  if(off !== undefined && heldCodes.delete(e.code)) noteOff(baseMidi + off);
+});
+
+/* ---------- sliders ---------- */
+function fmt(p, v){
+  if(p === 'ratio') return v.toFixed(2) + '×';
+  if(p === 'index') return v.toFixed(1);
+  if(p === 'feedback') return Math.round(v * 100) + '%';
+  return v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';
+}
+function updateOutputs(){
+  $$('input[type=range][data-p]').forEach(function(inp){
+    inp.nextElementSibling.textContent = fmt(inp.dataset.p, parseFloat(inp.value));
+  });
+}
+function syncSliders(){
+  $$('input[type=range][data-p]').forEach(function(inp){ inp.value = P[inp.dataset.p]; });
+  updateOutputs();
+}
+$$('input[type=range][data-p]').forEach(function(inp){
+  inp.addEventListener('input', function(){
+    P[inp.dataset.p] = parseFloat(inp.value);
+    presetName = 'Aangepast';
+    updatePresetButtons();
+    updateOutputs();
+  });
+});
+
+/* ---------- presets ---------- */
+const presetsEl = $('#presets');
+Object.keys(PRESETS).forEach(function(key){
+  const b = document.createElement('button');
+  b.className = 'btn'; b.dataset.preset = key; b.textContent = PRESETS[key].name;
+  b.addEventListener('click', function(){
+    Object.assign(P, PRESETS[key].v);
+    presetName = PRESETS[key].name;
+    syncSliders(); updatePresetButtons();
+    toast('Preset “' + PRESETS[key].name + '” geladen — speel wat toetsen!');
+  });
+  presetsEl.appendChild(b);
+});
+function updatePresetButtons(){
+  $$('#presets .btn').forEach(function(b){
+    b.classList.toggle('active', b.textContent === presetName);
+  });
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+/* ---------- lessen ---------- */
+const LESSONS = [
+  {
+    title: 'Les 1 — Carrier, modulator en ratio',
+    theory: `
+      <p><strong>FM-synthese</strong> (frequentiemodulatie) bouwt klanken niet door golfvormen op te tellen, maar door de
+      toonhoogte van één oscillator te laten “trillen” door een andere. Deze techniek werd uitgevonden door John Chowning
+      (1967) en wereldberoemd gemaakt door de Yamaha DX7 (1983).</p>
+      <p>Deze synthesizer heeft twee <em>operators</em>:</p>
+      <p>• <span class="term">Carrier</span> — de draaggolf. Deze bepaalt de toonhoogte die je hoort en zijn
+      ADSR-envelop bepaalt het volume in de tijd.</p>
+      <p>• <span class="term">Modulator</span> — deze hoor je niet apart; hij stuurt de toonhoogte van de carrier aan.
+      Hoe sneller dat gebeurt, hoe meer <strong>bijzijnden</strong> (extra boventonen) in het spectrum verschijnen.</p>
+      <p>De <span class="term">ratio</span> is de verhouding tussen modulator- en carrierfrequentie.
+      Een heel getal (1, 2, 3…) geeft harmonische, muzikale klanken. Een niet-heel getal (3,5; 7,26…) geeft
+      inharmonische, belachtige klanken.</p>
+      <p>De <span class="term">FM-index</span> bepaalt hoe diep de modulatie ingrijpt: 0 = zuivere sinus,
+      hoger = rijker en helderder spectrum.</p>`,
+    tasks: [
+      {name: 'Opdracht 1 — Zuivere start',
+       text: 'Laad de instelling: ratio 1, index 0. Speel een paar toetsen. Je hoort een kale, zuivere sinus — de modulator doet nog niets.',
+       v:{ratio:1, index:0, feedback:0, cA:.01, cD:.2, cS:.85, cR:.4, mA:.005, mD:.2, mS:.5, mR:.3}},
+      {name: 'Opdracht 2 — Zet de modulator aan',
+       text: 'Laad de instelling: ratio 2, index 3. Speel opnieuw en vergelijk met opdracht 1. De toonhoogte is hetzelfde, maar de klankkleur is rijker geworden.',
+       v:{ratio:2, index:3, feedback:0, cA:.01, cD:.2, cS:.85, cR:.4, mA:.005, mD:.2, mS:.5, mR:.3}},
+      {name: 'Opdracht 3 — Index omhoog',
+       text: 'Laad de instelling: ratio 1, index 8. Beweer daarna het FM-index-schuifje langzaam van 0 naar 12 en luister hoe het spectrum opengaat.',
+       v:{ratio:1, index:8, feedback:0, cA:.01, cD:.2, cS:.85, cR:.4, mA:.005, mD:.2, mS:.5, mR:.3}},
+    ],
+    quiz: [
+      {q:'Welke operator bepaalt de toonhoogte die je hoort?',
+       options:['De carrier', 'De modulator', 'De FM-index'], correct:0},
+      {q:'Ratio = 2 betekent dat de modulator…',
+       options:['half zo snel trilt als de carrier', 'twee keer zo snel trilt als de carrier', '2 dB harder speelt dan de carrier'], correct:1},
+      {q:'Een FM-index van 0 geeft…',
+       options:['volledige ruis', 'een harmonisch rijke klank', 'een zuivere sinus'], correct:2},
+    ],
+  },
+  {
+    title: 'Les 2 — Enveloppen: klank in de tijd',
+    theory: `
+      <p>Een <strong>ADSR-envelop</strong> beschrijft een verloop in vier fases: <span class="term">Attack</span> (aanzwellen),
+      <span class="term">Decay</span> (dalend naar het sus-niveau), <span class="term">Sustain</span> (niveau zolang de toets
+      vastgehouden wordt) en <span class="term">Release</span> (uitklinken na loslaten).</p>
+      <p>Bij FM heb je tweemaal een envelop, met elk een eigen rol:</p>
+      <p>• De <strong>carrier-envelop</strong> stuurt het <em>volume</em>: snelle attack = percussief, trage attack = strijkers-achtig.</p>
+      <p>• De <strong>modulator-envelop</strong> stuurt de <em>klankkleur</em>: een snelle decay met lage sustain geeft een
+      heldere aanslag die daarna donkerder wordt — het geheim achter FM-piano’s, e-piano’s en bas.</p>
+      <p>Combineer een korte, krachtige modulator-decay met een stevige carrier-sustain en je hebt een klassieke
+      FM-bas; met een niet te hoge index en ratio 14 krijg je het tintelende e-piano-character.</p>`,
+    tasks: [
+      {name: 'Opdracht 1 — FM Bass',
+       text: 'Laad de FM Bass-instelling en speel korte, lage tonen (gebruik eventueel “Oct −”). Hoor je de punchy aanslag? Dat is de snel dalende modulator-envelop.',
+       v:{ratio:1, index:7, feedback:.15, cA:.004, cD:.45, cS:.4, cR:.12, mA:.002, mD:.22, mS:0, mR:.1}},
+      {name: 'Opdracht 2 — E-Piano',
+       text: 'Laad de E-Piano-instelling en speel een akkoord (houd meerdere toetsen vast). De heldere “tine”-aanslag komt van ratio 14 met een snel uitstervende index.',
+       v:{ratio:14, index:6, feedback:0, cA:.002, cD:1.6, cS:.18, cR:.5, mA:.002, mD:.5, mS:0, mR:.3}},
+      {name: 'Opdracht 3 — Strijkers-swell',
+       text: 'Laad de instelling met trage carrier-attack (0,9 s). Houd een toets lang vast: de klank zwelt langzaam op, als een strijkerssectie.',
+       v:{ratio:1, index:2, feedback:0, cA:.9, cD:.5, cS:.8, cR:1, mA:.9, mD:.5, mS:.8, mR:.6}},
+    ],
+    quiz: [
+      {q:'Wat doet de Sustain-fase?',
+       options:['Ze bepaalt het niveau zolang de toets ingedrukt blijft', 'Ze versnelt de attack', 'Ze verhoogt de FM-ratio'], correct:0},
+      {q:'Een korte modulator-decay met lage modulator-sustain geeft…',
+       options:['een constant heldere klank', 'een heldere aanslag die daarna donkerder wordt', 'een trager volume-verloop'], correct:1},
+      {q:'Welke envelop bepaalt vooral het volume?',
+       options:['De modulator-envelop', 'De feedback', 'De carrier-envelop'], correct:2},
+    ],
+  },
+  {
+    title: 'Les 3 — Feedback en bijzondere klanken',
+    theory: `
+      <p><span class="term">Feedback</span> betekent hier: de modulator moduleert zichzelf. Zijn eigen uitgangssignaal
+      wordt teruggekoppeld naar zijn eigen frequentie. Het resultaat is een veel rijker en scherper spectrum — bij
+      lage feedback wordt een sinus al gouw sawtooth-achtig, bij hoge feedback kan het rauw en chaotisch klinken.</p>
+      <p>Twee krachtige trucs:</p>
+      <p>• <strong>Niet-hele ratio’s</strong> (3,5; 5,5; 7,26…) maken de bijzijnden inharmonisch. Dat klinkt als een bel,
+      een beker of een marimba met metaalspanning. Combineer met een lange release en een uitstervende modulator-envelop.</p>
+      <p>• <strong>Feedback + heel getal als ratio</strong> geeft dikke, agressieve lead- en basgeluiden zonder extra operators.</p>
+      <p>Tip: te veel feedback kan ‘vastlopen’ in een grommend, bijna ruisachtig geluid. Dat is geen bug — maar het is
+      niet altijd muzikaal. Probeer bewust de grens op te zoeken.</p>`,
+    tasks: [
+      {name: 'Opdracht 1 — Bel',
+       text: 'Laad de Bel-instelling, speel één toets en laat hem uitklinken. Ratio 3,5 (niet-heel) + lange release = inharmonische belklank.',
+       v:{ratio:3.5, index:4, feedback:0, cA:.002, cD:3.5, cS:0, cR:2.5, mA:.002, mD:1.6, mS:0, mR:1.5}},
+      {name: 'Opdracht 2 — Feedback-klank',
+       text: 'Laad de instelling met feedback 0,55 en speel een vastgehouden toon. Hoor je de scherpe, rauwe rand? Dat is de modulator die zichzelf moduleert.',
+       v:{ratio:1, index:5, feedback:.55, cA:.01, cD:.4, cS:.6, cR:.3, mA:.01, mD:.4, mS:.6, mR:.3}},
+      {name: 'Opdracht 3 — Eigen experiment',
+       text: 'Laad de instelling (ratio 5,5, index 6) en duw daarna zelf het feedback-schuifje langzaam van 0 naar 1. Zoek de grens tussen “rijk” en “chaotisch”.',
+       v:{ratio:5.5, index:6, feedback:.1, cA:.002, cD:2.5, cS:0, cR:1.5, mA:.002, mD:1.2, mS:0, mR:1}},
+    ],
+    quiz: [
+      {q:'Wat betekent feedback bij deze synthesizer?',
+       options:['Geluid terug de microfoon in sturen', 'De modulator moduleert zichzelf', 'De carrier versterkt de modulator'], correct:1},
+      {q:'Niet-hele ratio’s zoals 3,5 geven…',
+       options:['inharmonische, belachtige klanken', 'zuivere octaven', 'geen geluid'], correct:0},
+      {q:'Te hoge feedback kan zorgen voor…',
+       options:['een stiller signaal', 'een grommend, chaotisch bijna-ruisachtig geluid', 'een perfect zuivere sinus'], correct:1},
+    ],
+  },
+];
+
+let currentLesson = 0;
+const tabsEl = $('#lessonTabs');
+const bodyEl = $('#lessonBody');
+
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  LESSONS.forEach(function(L, i){
+    const b = document.createElement('button');
+    b.className = 'btn tab' + (i === currentLesson ? ' active' : '');
+    b.textContent = 'Les ' + (i + 1);
+    b.addEventListener('click', function(){ currentLesson = i; renderTabs(); renderLesson(); });
+    tabsEl.appendChild(b);
+  });
+}
+function renderLesson(){
+  const L = LESSONS[currentLesson];
+  bodyEl.innerHTML = '';
+  const th = document.createElement('div');
+  th.className = 'theory';
+  th.innerHTML = '<h4>' + L.title + '</h4>' + L.theory;
+  bodyEl.appendChild(th);
+
+  L.tasks.forEach(function(task){
+    const d = document.createElement('div');
+    d.className = 'task';
+    const h = document.createElement('h4'); h.textContent = task.name;
+    const p = document.createElement('p'); p.textContent = task.text;
+    const b = document.createElement('button');
+    b.className = 'btn go'; b.textContent = 'Toon instelling';
+    b.addEventListener('click', function(){
+      Object.assign(P, task.v);
+      presetName = 'Aangepast (les)';
+      syncSliders(); updatePresetButtons();
+      toast('Instelling toegepast — speel wat toetsen!');
+    });
+    d.appendChild(h); d.appendChild(p); d.appendChild(b);
+    bodyEl.appendChild(d);
+  });
+
+  bodyEl.appendChild(renderQuiz(currentLesson));
+}
+function renderQuiz(li){
+  const L = LESSONS[li];
+  const wrap = document.createElement('div');
+  wrap.className = 'quiz';
+  wrap.innerHTML = '<h4>Quiz — test jezelf</h4>';
+  L.quiz.forEach(function(q, qi){
+    const fs = document.createElement('fieldset');
+    fs.className = 'qq';
+    let html = '<legend>Vraag ' + (qi + 1) + '</legend>';
+    q.options.forEach(function(opt, oi){
+      html += '<label class="opt"><input type="radio" name="q' + li + '_' + qi + '" value="' + oi + '"><span>' + opt + '</span></label>';
+    });
+    fs.innerHTML = html;
+    wrap.appendChild(fs);
+  });
+  const btn = document.createElement('button');
+  btn.className = 'btn go'; btn.textContent = 'Nakijken';
+  const res = document.createElement('p');
+  res.className = 'quizres';
+  btn.addEventListener('click', function(){
+    let score = 0;
+    wrap.querySelectorAll('fieldset.qq').forEach(function(fs, qi){
+      const q = L.quiz[qi];
+      const sel = fs.querySelector('input:checked');
+      fs.querySelectorAll('label.opt').forEach(function(lab, oi){
+        lab.classList.remove('ok', 'bad');
+        if(oi === q.correct) lab.classList.add('ok');
+        if(sel && +sel.value === oi && oi !== q.correct) lab.classList.add('bad');
+      });
+      if(sel && +sel.value === q.correct) score++;
+    });
+    res.textContent = score === L.quiz.length
+      ? 'Score: ' + score + '/' + L.quiz.length + ' — Perfect! 🎉'
+      : 'Score: ' + score + '/' + L.quiz.length + ' — kijk nog even naar de theorie en probeer opnieuw.';
+  });
+  wrap.appendChild(btn);
+  wrap.appendChild(res);
+  return wrap;
+}
+
+/* ---------- service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+/* ---------- init ---------- */
+buildKeyboard();
+syncSliders();
+updatePresetButtons();
+renderTabs();
+renderLesson();
+</script>
+</body>
+</html>
