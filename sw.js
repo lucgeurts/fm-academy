@@ -1,5 +1,5 @@
 /* FM Academy service worker — cache-first, offline bruikbaar na eerste bezoek */
-const CACHE = 'fm-academy-v1';
+const CACHE = 'fm-academy-v2';
 const ASSETS = [
   './',
   './index.html',
