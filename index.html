@@ -39,41 +39,76 @@
   .btn.active{border-color:var(--accent); color:var(--accent);}
   .btn.go{border-color:var(--accent); color:var(--accent);}
 
-  main{flex:1; min-height:0; width:100%; max-width:1000px; margin:0 auto; padding:.5rem .8rem .6rem; display:flex; flex-direction:column;}
+  main{flex:1; min-height:0; width:100%; max-width:1100px; margin:0 auto; padding:.4rem .6rem .4rem; display:flex; flex-direction:column;}
   .view{flex:1; min-height:0; display:none; flex-direction:column;}
   .view.on{display:flex;}
 
   /* ---------- synth view ---------- */
-  #view-synth{gap:.45rem;}
-  .presets{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; flex:0 0 auto;}
-  .presets .spacer{flex:1;}
-  .oct{display:flex; align-items:center; gap:.4rem;}
+  #view-synth{gap:.4rem;}
+  .toolrow{
+    flex:0 0 auto; display:flex; align-items:center; gap:.4rem;
+    overflow-x:auto; overscroll-behavior-x:contain; padding-bottom:2px;
+    scrollbar-width:none;
+  }
+  .toolrow::-webkit-scrollbar{display:none;}
+  .toolrow .oct{display:flex; align-items:center; gap:.35rem; flex:0 0 auto;}
   #octLabel{color:var(--dim); font-size:.78rem; white-space:nowrap;}
 
-  .panel{flex:0 0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.5rem;}
-  .group{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:.45rem .6rem .3rem;}
+  #keyboard{
+    position:relative; flex:1 1 auto; min-height:150px;
+    touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    border-radius:0 0 12px 12px; overflow:hidden;
+  }
+  #keyboard::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:7px; z-index:3;
+    background:linear-gradient(#5a1620,#3a0e16);
+  }
+  .key{position:absolute; top:7px; bottom:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:10px; cursor:pointer;}
+  .key.white{
+    background:linear-gradient(#ffffff 0%,#f2f4fa 70%,#dde3ef 100%);
+    color:#333; border:1px solid #9aa1b5; border-top:none; border-radius:0 0 8px 8px;
+    box-shadow:inset 0 -8px 0 rgba(60,70,110,.14), inset 1px 0 0 rgba(255,255,255,.6);
+  }
+  .key.black{
+    background:linear-gradient(#4a5378 0%,#232a47 45%,#10142a 100%);
+    color:#cfd6ea; height:63%; border:1px solid #000; border-radius:0 0 6px 6px; z-index:2;
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.45), 0 3px 4px rgba(0,0,0,.5);
+  }
+  .key.active{filter:brightness(.75) saturate(1.1);}
+  .key.active.white{background:linear-gradient(#8ff5d4,#3fae8d); box-shadow:inset 0 -8px 0 rgba(0,90,70,.25);}
+  .key .note{font-size:.72rem; opacity:.55;}
+  .key .hint{font-size:.8rem; font-weight:700; opacity:.95; color:var(--accent2);}
+  .key.black .hint{color:var(--accent2);}
+  .hintline{flex:0 0 auto; color:var(--dim); font-size:.74rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  kbd{background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:0 .3rem; font-size:.74rem;}
+
+  /* ---------- instellingen-overlay (bottom sheet) ---------- */
+  #settingsOverlay{
+    display:none; position:fixed; inset:0; z-index:40;
+    background:rgba(5,7,15,.6);
+  }
+  #settingsOverlay.on{display:block;}
+  #settingsSheet{
+    position:absolute; left:0; right:0; bottom:0;
+    background:var(--panel); border-top:1px solid var(--line);
+    border-radius:18px 18px 0 0; padding:.7rem .8rem .9rem;
+    max-height:85dvh; overflow-y:auto; overscroll-behavior:contain;
+  }
+  .sheet-head{display:flex; align-items:center; gap:.6rem; margin-bottom:.5rem;}
+  .sheet-head h3{margin:0; font-size:.95rem; color:var(--accent);}
+  .sheet-head .btn{margin-left:auto;}
+  .vmark{color:var(--dim); font-size:.72rem; text-align:center; margin:.7rem 0 0;}
+
+  .panel{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:.5rem;}
+  .group{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:.5rem .6rem .35rem;}
   .group h3{margin:0 0 .15rem; font-size:.72rem; text-transform:uppercase; letter-spacing:.07em; color:var(--dim);}
   .group.carrier h3{color:var(--accent);}
   .group.mod h3{color:var(--accent2);}
   .group.fm h3{color:var(--accent3);}
-  .row{display:flex; align-items:center; gap:.45rem; margin:.1rem 0;}
+  .row{display:flex; align-items:center; gap:.45rem; margin:.12rem 0;}
   .row label{flex:0 0 4.6rem; font-size:.78rem;}
   .row output{flex:0 0 3.9rem; text-align:right; font-size:.74rem; color:var(--dim); font-variant-numeric:tabular-nums;}
-  input[type=range]{flex:1; accent-color:var(--accent); height:26px; margin:0; padding:0;}
-
-  #keyboard{
-    position:relative; flex:1 1 auto; min-height:120px;
-    touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
-  }
-  .key{position:absolute; top:0; bottom:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:10px; cursor:pointer;}
-  .key.white{background:linear-gradient(#f4f6ff,#cfd6ea); color:#333; border:1px solid #0a0c16; border-radius:0 0 8px 8px; box-shadow:inset 0 -7px 0 rgba(20,30,60,.12);}
-  .key.black{background:linear-gradient(#3a4266,#181d33); color:#cfd6ea; height:66%; border:1px solid #000; border-radius:0 0 7px 7px; z-index:2; box-shadow:inset 0 -5px 0 rgba(0,0,0,.35);}
-  .key.active{filter:brightness(.72);}
-  .key.active.white{background:linear-gradient(#7cf2c8,#3fae8d);}
-  .key .note{font-size:.7rem; opacity:.6;}
-  .key .hint{font-size:.78rem; font-weight:700; opacity:.9; color:var(--accent2);}
-  .hintline{flex:0 0 auto; color:var(--dim); font-size:.74rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  kbd{background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:0 .3rem; font-size:.74rem;}
+  input[type=range]{flex:1; accent-color:var(--accent); height:28px; margin:0; padding:0;}
 
   /* ---------- lessons view ---------- */
   #lessonBody{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:.25rem;}
@@ -113,13 +148,30 @@
 </div>
 <main>
   <section id="view-synth" class="view on">
-    <div class="presets" id="presets">
-      <span class="spacer"></span>
+    <div class="toolrow" id="toolrow">
+      <button class="btn" id="openSettings">⚙ Instellingen</button>
       <span class="oct">
         <button class="btn" id="octDown">Oct −</button>
         <button class="btn" id="octUp">Oct +</button>
         <span id="octLabel"></span>
       </span>
+    </div>
+    <div id="keyboard"></div>
+    <p class="hintline">Muis/touch of toetsen: <kbd>A</kbd>–<kbd>L</kbd> wit · <kbd>W E T Y U</kbd> zwart · <kbd>Z</kbd>/<kbd>X</kbd> octaaf · multi-touch & glissando werken</p>
+  </section>
+
+  <section id="view-lessons" class="view">
+    <h2>Leerprogramma</h2>
+    <div class="tabs" id="lessonTabs"></div>
+    <div id="lessonBody"></div>
+  </section>
+</main>
+
+<div id="settingsOverlay">
+  <div id="settingsSheet">
+    <div class="sheet-head">
+      <h3>Instellingen</h3>
+      <button class="btn" id="closeSettings">✕ Sluiten</button>
     </div>
     <div class="panel">
       <div class="group carrier">
@@ -143,16 +195,10 @@
         <div class="row"><label>Feedback</label><input type="range" data-p="feedback" min="0" max="1" step="0.01"><output></output></div>
       </div>
     </div>
-    <div id="keyboard"></div>
-    <p class="hintline">Muis/touch of toetsen: <kbd>A</kbd>–<kbd>L</kbd> wit · <kbd>W E T Y U</kbd> zwart · <kbd>Z</kbd>/<kbd>X</kbd> octaaf</p>
-  </section>
+    <p class="vmark">FM Academy v3 — presets staan hierboven in de werkbalk</p>
+  </div>
+</div>
 
-  <section id="view-lessons" class="view">
-    <h2>Leerprogramma</h2>
-    <div class="tabs" id="lessonTabs"></div>
-    <div id="lessonBody"></div>
-  </section>
-</main>
 <div id="toast"></div>
 
 <script>
@@ -248,14 +294,15 @@ function noteOff(midi){
   if(el) el.classList.remove('active');
 }
 
-/* ---------- toetsenbord ---------- */
+/* ---------- klavier ---------- */
 const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 function noteName(m){ return NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1); }
 
 let baseMidi = 60; /* C4 */
 const KEY_OFFSETS = {KeyA:0, KeyW:1, KeyS:2, KeyE:3, KeyD:4, KeyF:5, KeyT:6, KeyG:7, KeyH:9, KeyU:10, KeyJ:11, KeyK:12, KeyL:14};
 const BLACK_AFTER = {1:0, 3:1, 6:3, 8:4, 10:5};
-const N_WHITE = 15;
+const N_OCTAVES = 3;
+const N_WHITE = N_OCTAVES * 7 + 1; /* + bovenste C */
 const kb = $('#keyboard');
 let keyEls = new Map();
 
@@ -263,15 +310,15 @@ function buildKeyboard(){
   kb.innerHTML = '';
   keyEls = new Map();
   const whites = [];
-  for(let o = 0; o < 2; o++) for(const w of [0,2,4,5,7,9,11]) whites.push(baseMidi + o * 12 + w);
-  whites.push(baseMidi + 24);
+  for(let o = 0; o < N_OCTAVES; o++) for(const w of [0,2,4,5,7,9,11]) whites.push(baseMidi + o * 12 + w);
+  whites.push(baseMidi + N_OCTAVES * 12);
   whites.forEach(function(m){
     const el = document.createElement('div');
     el.className = 'key white'; el.dataset.midi = m;
-    el.innerHTML = '<span class="note">' + noteName(m) + '</span>';
+    if(m % 12 === 0) el.innerHTML = '<span class="note">' + noteName(m) + '</span>';
     kb.appendChild(el); keyEls.set(m, el);
   });
-  for(let o = 0; o < 2; o++) for(const b of [1,3,6,8,10]){
+  for(let o = 0; o < N_OCTAVES; o++) for(const b of [1,3,6,8,10]){
     const m = baseMidi + o * 12 + b;
     const el = document.createElement('div');
     el.className = 'key black'; el.dataset.midi = m;
@@ -291,12 +338,12 @@ function buildKeyboard(){
   updateOctLabel();
 }
 function updateOctLabel(){
-  $('#octLabel').textContent = noteName(baseMidi) + '–' + noteName(baseMidi + 24);
+  $('#octLabel').textContent = noteName(baseMidi) + '–' + noteName(baseMidi + N_OCTAVES * 12);
 }
 function shiftOctave(d){
   for(const [, v] of voices) v.release();
   voices.clear(); heldCodes.clear(); activePointers.clear();
-  baseMidi = Math.min(72, Math.max(36, baseMidi + d * 12));
+  baseMidi = Math.min(72, Math.max(24, baseMidi + d * 12));
   buildKeyboard();
 }
 $('#octDown').addEventListener('click', function(){ shiftOctave(-1); });
@@ -377,8 +424,7 @@ $$('input[type=range][data-p]').forEach(function(inp){
 });
 
 /* ---------- presets ---------- */
-const presetsEl = $('#presets');
-const spacer = presetsEl.querySelector('.spacer');
+const toolrow = $('#toolrow');
 Object.keys(PRESETS).forEach(function(key){
   const b = document.createElement('button');
   b.className = 'btn'; b.dataset.preset = key; b.textContent = PRESETS[key].name;
@@ -388,13 +434,19 @@ Object.keys(PRESETS).forEach(function(key){
     syncSliders(); updatePresetButtons();
     toast('Preset “' + PRESETS[key].name + '” geladen — speel wat toetsen!');
   });
-  presetsEl.insertBefore(b, spacer);
+  toolrow.appendChild(b);
 });
 function updatePresetButtons(){
-  $$('#presets .btn[data-preset]').forEach(function(b){
+  $$('#toolrow .btn[data-preset]').forEach(function(b){
     b.classList.toggle('active', b.textContent === presetName);
   });
 }
+
+/* ---------- instellingen-overlay ---------- */
+const overlay = $('#settingsOverlay');
+$('#openSettings').addEventListener('click', function(){ overlay.classList.add('on'); });
+$('#closeSettings').addEventListener('click', function(){ overlay.classList.remove('on'); });
+overlay.addEventListener('click', function(e){ if(e.target === overlay) overlay.classList.remove('on'); });
 
 /* ---------- toast ---------- */
 let toastTimer = null;
@@ -431,7 +483,7 @@ const LESSONS = [
        text: 'Laad de instelling: ratio 2, index 3. Speel opnieuw en vergelijk met opdracht 1. De toonhoogte is hetzelfde, maar de klankkleur is rijker geworden.',
        v:{ratio:2, index:3, feedback:0, cA:.01, cD:.2, cS:.85, cR:.4, mA:.005, mD:.2, mS:.5, mR:.3}},
       {name: 'Opdracht 3 — Index omhoog',
-       text: 'Laad de instelling: ratio 1, index 8. Beweeg daarna het FM-index-schuifje langzaam van 0 naar 12 en luister hoe het spectrum opengaat.',
+       text: 'Laad de instelling: ratio 1, index 8. Beweeg daarna het FM-index-schuifje (via ⚙ Instellingen) langzaam van 0 naar 12 en luister hoe het spectrum opengaat.',
        v:{ratio:1, index:8, feedback:0, cA:.01, cD:.2, cS:.85, cR:.4, mA:.005, mD:.2, mS:.5, mR:.3}},
     ],
     quiz: [
@@ -457,10 +509,10 @@ const LESSONS = [
       FM-bas; met een niet te hoge index en ratio 14 krijg je het tintelende e-piano-character.</p>`,
     tasks: [
       {name: 'Opdracht 1 — FM Bass',
-       text: 'Laad de FM Bass-instelling en speel korte, lage tonen (gebruik eventueel “Oct −”). Hoor je de punchy aanslag? Dat is de snel dalende modulator-envelop.',
+       text: 'Laad de FM Bass-preset en speel korte, lage tonen (gebruik eventueel “Oct −”). Hoor je de punchy aanslag? Dat is de snel dalende modulator-envelop.',
        v:{ratio:1, index:7, feedback:.15, cA:.004, cD:.45, cS:.4, cR:.12, mA:.002, mD:.22, mS:0, mR:.1}},
       {name: 'Opdracht 2 — E-Piano',
-       text: 'Laad de E-Piano-instelling en speel een akkoord (houd meerdere toetsen vast). De heldere “tine”-aanslag komt van ratio 14 met een snel uitstervende index.',
+       text: 'Laad de E-Piano-preset en speel een akkoord (houd meerdere toetsen vast). De heldere “tine”-aanslag komt van ratio 14 met een snel uitstervende index.',
        v:{ratio:14, index:6, feedback:0, cA:.002, cD:1.6, cS:.18, cR:.5, mA:.002, mD:.5, mS:0, mR:.3}},
       {name: 'Opdracht 3 — Strijkers-swell',
        text: 'Laad de instelling met trage carrier-attack (0,9 s). Houd een toets lang vast: de klank zwelt langzaam op, als een strijkerssectie.',
@@ -489,7 +541,7 @@ const LESSONS = [
       niet altijd muzikaal. Probeer bewust de grens op te zoeken.</p>`,
     tasks: [
       {name: 'Opdracht 1 — Bel',
-       text: 'Laad de Bel-instelling, speel één toets en laat hem uitklinken. Ratio 3,5 (niet-heel) + lange release = inharmonische belklank.',
+       text: 'Laad de Bel-preset, speel één toets en laat hem uitklinken. Ratio 3,5 (niet-heel) + lange release = inharmonische belklank.',
        v:{ratio:3.5, index:4, feedback:0, cA:.002, cD:3.5, cS:0, cR:2.5, mA:.002, mD:1.6, mS:0, mR:1.5}},
       {name: 'Opdracht 2 — Feedback-klank',
        text: 'Laad de instelling met feedback 0,55 en speel een vastgehouden toon. Hoor je de scherpe, rauwe rand? Dat is de modulator die zichzelf moduleert.',
@@ -542,7 +594,7 @@ function renderLesson(){
       Object.assign(P, task.v);
       presetName = 'Aangepast (les)';
       syncSliders(); updatePresetButtons();
-      toast('Instelling toegepast — speel wat toetsen!');
+      toast('Instelling toegepast — ga naar 🎹 Synth en speel!');
     });
     d.appendChild(h); d.appendChild(p); d.appendChild(b);
     bodyEl.appendChild(d);
